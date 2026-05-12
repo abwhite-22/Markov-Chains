@@ -1,0 +1,593 @@
+\documentclass[12pt]{article}
+\usepackage{fancyhdr,fancybox,amssymb,epsfig, amsmath, latexsym,verbatim, setspace}
+\usepackage[all]{xy}
+\usepackage{listings}
+\usepackage{minted}
+\usepackage{fancyvrb}
+
+\topmargin=-.5in
+\headsep=0.2in
+\oddsidemargin=0in
+\textwidth=6.7in
+\textheight=9.2in
+\footskip=.5in
+
+\usepackage[dvipsnames]{xcolor}
+
+% Useful math macros
+\def\ds{\displaystyle}
+\def\bold{\bm}     % Change ``bm'' to ''mathbf'' for upright boldface.
+
+\newcommand{\vv}[2]{\begin{bmatrix} #1 \\ #2 \end{bmatrix}}
+\newcommand{\vvv}[3]{\begin{bmatrix} #1 \\ #2 \\ #3 \end{bmatrix}}
+\newcommand{\vvvv}[4]{\begin{bmatrix} #1 \\ #2 \\ #3 \\ #4 \end{bmatrix}}
+\newcommand{\vvvvv}[5]{\begin{bmatrix} #1 \\ #2 \\ #3 \\ #4 \\ #5 \end{bmatrix}}
+\def\<{\langle}
+\def\>{\rangle}
+\newcommand{\ceil}[1] {\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1] {\left\lfloor #1 \right\rfloor}
+\def\normal{\lhd}
+\def\normaleq{\unlhd}
+\def\nnormal{\ntriangleleft}
+\def\nnormaleq{\ntrianglelefteq}
+\def\Dot{\bm{.}}
+
+\newcommand{\rddots}{\rotatebox{90}{$\ddots$}}
+\def\setmin{-}
+
+\def\Sum{\sum\limits}
+\def\Prod{\prod\limits}
+\def\Cap{\mathop\cap\limits}
+\def\Cup{\mathop\cup\limits}
+\def\Times{\mathop\times\limits}
+\def\Oplus{\mathop\oplus\limits}
+\def\Lim{\mathop\lim\limits}
+
+\def\And{\wedge}
+\def\Or{\vee}
+\def\Not{\neg}
+
+\def\longto{\longrightarrow}
+\def\into{\hookrightarrow}
+\def\longinto{\longhookrightarrow}
+
+\def\A{\mathbb{A}}
+\def\C{\mathbb{C}}
+\def\F{\mathbb{F}}
+\def\HH{\mathbb{H}}
+\def\N{\mathbb{N}}
+\def\Q{\mathbb{Q}}
+\def\R{\mathbb{R}}
+\def\Z{\mathbb{Z}}
+
+\newcommand{\hl}[1]{\underline{\hspace{#1 in}}}
+
+\DeclareMathOperator{\Id}{Id}
+\DeclareMathOperator{\Lcm}{lcm}
+\DeclareMathOperator{\del}{\nabla}
+\DeclareMathOperator{\Trace}{tr}
+\DeclareMathOperator{\Span}{Span}
+
+\DeclareMathOperator\Rect{\mathbf{Rect}}
+\DeclareMathOperator\Tri{\mathbf{Tri}}
+\DeclareMathOperator\Frieze{\mathbf{Frz}}
+\DeclareMathOperator\Coin{\mathbf{Coin}}
+\DeclareMathOperator\BOX{\mathbf{Box}}
+\DeclareMathOperator\Light{\mathbf{Light}}
+\DeclareMathOperator\Sq{\mathbf{Sq}}
+
+\usepackage{ dsfont } 
+
+% Colors 
+\usepackage{xcolor}
+\usepackage{color}
+\definecolor{darkblue}{rgb}{0, 0, .6}
+\definecolor{grey}{rgb}{.7, .7, .7}
+\colorlet{lightred}{red!30!white}
+\colorlet{lightblue}{blue!30!white}
+\colorlet{lightyellow}{yellow!30!white}
+\colorlet{keylime}{green!10!white}
+\colorlet{darkgreen}{green!50!black}
+\colorlet{midgreen}{green!70!black}
+\colorlet{lightgreen}{darkgreen!30!white}
+\colorlet{lightpurple}{violet!60!white}
+\colorlet{darkgrey}{black!70}
+\colorlet{midgrey}{black!50}
+\definecolor{Red}{rgb}{.9,0,0}
+\definecolor{Blue}{rgb}{0,0,.9}
+\definecolor{Green}{rgb}{0,.9,0}
+
+\definecolor{conj-purple}{HTML}{E4B7FF}
+\definecolor{conj-orange}{HTML}{FFD4B7}
+
+\colorlet{lred}{red!50!white}
+\definecolor{lblue}{rgb}{0.60, 0.75, 1}
+\colorlet{lgreen}{green!40!white}
+\colorlet{lyellow}{yellow!30!white}
+\definecolor{lpurple}{rgb}{0.7 0.45 0.9}
+\colorlet{lorange}{orange!50!white}
+\definecolor{lightgrey}{rgb}{.85, .85, .85}
+\definecolor{faded}{rgb}{.75,.75,.75}
+\definecolor{midgrey}{rgb}{.5,.5,.5}
+\definecolor{amethyst}{rgb}{0.54 0.17 0.89}
+\definecolor{amber}{rgb}{1.0 0.49 0.0}
+\definecolor{blurple}{rgb}{0.33333, 0.2235, 0.8}
+
+% COLORS FOR MULTIPLICATION TABLES  
+\colorlet{tred}{red!70!white}
+\colorlet{tblue}{blue!60!white}     %(higher number is more faded)
+\colorlet{tgreen}{green!75!black}   %(higher number is brighter)
+\colorlet{tyellow}{yellow!60!white}
+\colorlet{tlime}{green!80!white}
+\colorlet{tpink}{pink}
+\colorlet{tpurple}{lpurple}
+\colorlet{torange}{orange}
+
+\newcommand*{\n}{5}   % counter for Cayley tables
+
+
+\title{Project 3: Chutes and Ladders} % Edit to title your document
+\begin{document}
+\maketitle
+
+\section*{Executive Summary}
+If you played games as a child, you have likely encountered a board game that involves special spaces on the board that involve carrying out various actions. The board game \emph{Chutes and Ladders} could fit into that category. The game is played on a $10 \times 10$ board with each square labeled from 1 to 100. A player moves by rolling a 6-sided die and moving the respective spaces forward. A player starts off the board, and they win by simply landing exactly on square 100. Here’s the catch: if a person lands on a ladder, they will climb to the top of that ladder and skip all the spaces below it. If a person lands on the top of a chute, they will slide down to the bottom of it, sometimes going back many spaces. At any given time, there are many different places a player can end up after their turn. The probability of a player landing on any specific space can vary. We decided to use a Markov chain to model these probabilities. When using a Markov chain to model \emph{Chutes and Ladders}, each space on the board is a state $s_0 - s_{100}$. With state $s_0$ being off the board where the player starts, and state $s_{100}$ being the winning square. To model this, we needed to create a transition matrix that was $101 \times 101$ and display it concisely. We then needed to create our initial state vector showing the starting position in state $s_0$. We used this to find the probabilities of a player being in each state after certain amounts of rolls and to find a steady state vector. On average, we found the game to last a minimum of 7 rolls and a maximum of approximately 150 rolls. There will never be a 100\% probability of winning because, theoretically, the game could last forever. We found that the tops of ladders and the bottoms of chutes have a higher probability of being occupied because there is more than one way to reach each of those states. We believe that state $s_{100}$ is an absorbing state because once a person wins the game, their turn is over, and the game is over. 
+
+
+\newpage
+\begin{center}\Huge{Project 3: Chutes and Ladders}\end{center}
+\section*{Introduction}
+
+The game \textit{Chutes and Ladders} is a $10\times10$ board game with each square labeled from 1 to 100. A player wins by being the first to land on square 100 using a six-sided die. Across the board, there are varying lengths of chutes and ladders. If you land on a square at the top of a chute, you are immediately sent to the bottom of the chute to a square closer to the beginning. If you land on a square at the bottom of a ladder, you are immediately sent to the top of the ladder to a square closer to the end. The players take turns rolling the die once and moving forward the number of spaces they rolled, hoping they move closer to square 100 to win the game. To win, the player must land exactly on square 100. They do not get to move on their turn if they roll a number that would cause them to move past square 100. At the beginning of the game, players start off the board, and their first roll of the die puts them somewhere on the board. The board for the game is shown below. 
+
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/gameboard.png}}
+\end{center}
+
+\noindent A Markov chain is one method that can be used to model this game mathematically. When using a Markov chain model, each of the board's 100 spaces can be described as a state, denoted $s_n$. Players begin the game starting in $s_0$ and end the game in state $s_{100}$, which is the last square on the board. Using this model, we can determine the probabilities of a player landing on each space, no matter the starting position, as well as the average length of a game, as the game could theoretically last forever. 
+
+\section*{Notation}
+\begin{align*}
+    T &= \text{transition matrix}\\
+    isv &= \text{initial state vector}\\
+    \text{States} &= \{s_0 -s_{100}\}
+\end{align*}  
+
+\section*{Rules and Assumptions}
+The rules of the game and our assumptions are stated below:
+\subsection*{Rules of the Game}
+\begin{itemize}
+    \item[-] All players begin off the game board, on space 0, thus their first roll will place them on any of spaces 1 through 6.
+    \item[-] A player must land directly on space 100 to win the game.
+    \item[-] If a roll will cause a player to go past space 100, the player must not move at all.
+    \item[-] On all other rolls, a player will move between 1 and 6 spaces at a time.
+    \item[-] A player may pass a chute or ladder, but when landing on a chute or ladder and the end of their turn, the player must take it.  
+    \item[-] The player must land on the beginning or end of a chute or ladder to move to the other end of it.
+    \item[-] A player must move the full number of spaces rolled. They cannot take a chute or ladder in the middle of their turn.
+\end{itemize}
+\subsection*{Assumptions}
+\begin{itemize}
+    \item[-] The player begins the game in state $s_0$.
+    \item[-] The game can be played by multiple players whose moves do not affect the other players.
+    \item[-] The player rolls one fair, 6-sided die for the duration of the game. This ensures simplicity during the playing of the game.
+    \item[-] All past events do not effect current or future ones; i.e., the past chutes or ladders taken do not affect the probabilities of landing on certain spaces in the future.
+    \item[-] The board layout remains constant and known for the duration of the game, the chutes and ladders do not move. 
+    \item[-] The only rules are those associated with the die roll, chutes, and ladders, and the winning condition of reaching square 100.
+\end{itemize}
+
+\section*{Methods and Models}
+To model the game of Chutes and Ladders, we used Markov chains to model the scenarios. To do this, we decided to use each square on the board as a possible \textit{state}  a person can be in. For this game, where the board is $10\times10$ with 100 squares a player can land on and a starting state off the board, we have 101 possible states. As a result, the transition matrix for this game will be $101\times101$. To tackle this task of creating and working with a $101\times101$ matrix, we decided to use Google Sheets to initially create our matrix, then used Google Colab to do calculations with our matrix using Python. 
+
+\subsection*{Data}
+Below is a portion of our transition matrix as it appears in Google Colab. See Appendix A for the code used to upload the spreadsheet, as well as transform it into the arrangement you see below.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/original_matrix.png}}
+\end{center}
+
+\subsection*{Transition Matrix}
+First, we needed to put our probabilities into our transition matrix $T$. See Appendix B for the code used to create the following condensed version of the transition matrix.
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/condensed_matrix.png}}
+\end{center}
+After putting our data into a transition matrix, we were then tasked with displaying this matrix in a way that could be read easily. To do this, we created a heatmap that represents our matrix using the Python packages Pandas, Matplotlib, and Seaborn. See Appendix B for the code used to create the heatmap. 
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/Project3Heatmap.png}}
+\end{center}
+The heat map allows us to see where the chutes and ladders are on the board. They are the little streaks of brighter color ending in dark red, signaling the top of a ladder or bottom of a chute. We can see that towards the bottom right-hand corner, the probabilities get larger, as a person does not move from their current state if they do not roll the exact number they need to land on square 100 and win the game. 
+
+\subsection*{Initial State Vector}
+As a result of the transition matrix for this problem containing 101 columns, the initial state vector will have the dimensions $1\times101$. The initial state vector is a result of the player beginning the game in state $s_0$, or off the board, thus they have a 100\% chance of being in state $s_0$, with a 0\% chance of being in any other state. This results in a vector containing a 1 in the first space and zeroes for the remaining 100 values as shown:
+\[isv=\begin{bmatrix}
+    1&0&\cdot\cdot\cdot&0
+\end{bmatrix}\]
+To use this vector in Colab, we created the following array $isv$, which represents the initial state vector.
+\begin{minted}[frame=single,framesep=10pt]{python}
+#V_0 initial state vector when starting off the board
+isv = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0]
+isv
+\end{minted}
+We will now use both the transition matrix $T$ and the initial state vector $isv$ to find the distribution of the game after certain amounts of rolls and the steady state vector.
+
+\section*{Solutions and Results}
+To find the probabilities of being in each state after $x$ turns, we have to find $isv\cdot T^{x}$. We have found the probabilities after $x$ rolls below.\footnote{Note: After each turn, the result of $isv \cdot T^{x}$ is the probability of being in that state after $x$ turns, and each state is a $1\times101$ vector, not a matrix, although they may look like matrices.}
+
+\subsection*{Roll Analyses}
+\subsubsection*{Roll 1}
+After 1 roll, we are given the following vector:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#V_0 * T
+T_isv = isv @ T
+T_isv
+\end{minted}
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll1.png}}
+\end{center}
+After one roll, the player has a higher chance of being close to the start of the board. However, there is a small chance that they will make a significant jump to the middle of the board as a result of the ladder that would take them from space 1 to space 38. Also note that the majority of the spaces are unable to be reached after 1 roll.
+
+\subsubsection*{Roll 2}
+To automate the process and reduce human error, we created a function to compute the value of $T^{x}$. The code used to do this is below:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#use this function to get any power of a matrix T
+def matrix_power(T, n):
+    result = np.eye(len(T))  # Start with the identity matrix
+    for _ in range(n):
+        result = np.dot(result, T)  # Multiply result by T each time
+    return result
+\end{minted}
+This function was used to compute all further powers of $T$.
+\newline\newline
+Additionally, we checked to make sure our state vector was a viable state vector by summing the values of the vector for roll 2. We found the sum to be the following.
+\begin{minted}[frame=single,framesep=10pt]{python}
+sum = np.sum(T_2_isv)
+sum
+\end{minted}
+\begin{center}
+    \fbox{\includegraphics[width=0.35\linewidth]{images/roll 2 sum check.png}}
+\end{center}
+We can see here that the sum being greater than 1 can be attributed to rounding error. 
+\newline\newline
+
+\noindent After 2 rolls, we get the following vector:
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll2.png}}
+\end{center}
+We can see there are two groups of spaces the player could be in. If the player has not landed on a ladder, or has only landed on small chute or ladder, there is a probability for them to be on any of spaces 4-21. There is also a probability of the player landing on any of spaces 39-44, as space 1 would have taken them to space 38 in their previous roll.
+
+\subsubsection*{Roll 3}
+After 3 rolls, we are given the following vector:
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll3.png}}
+\end{center}
+Notice the probabilities of the space the player lands on has begun to move toward spaces 10-30 on the board. There are some spaces in these areas that remain a probability of zero due to the chutes and ladders that are present resulting in skipping some of the spaces. We saw that the probability of the player being in state $s_{44}$ by this roll is 4.2\%, which is considerably higher than that of most other states. This is the result of space 44 being at the top of a ladder on the board. 
+\newline\newline
+To show the further progression of the matrix, state vectors showing the probabilities of the player being in each state for rolls 4 through 6 are included in Appendix E.
+
+\subsubsection*{Roll 7}
+After 7 rolls, we get the following vector:
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll7.png}}
+\end{center}
+We see that there is a 0.2\% probability that a player could win the game. This is the earliest point in the game where a player could have reached the final square on the board, even if it is a very small probability.
+
+\subsubsection*{Roll 12}
+After 12 rolls, the chance of a player having won the game has increased to 5.1\%, as shown in the state vector:
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll12.png}}
+\end{center}
+The probability of the player having landed on space 100 is 5.1\%, while the rest of the probabilities are spread among the other non-winning spaces, with most having less than 2.5\% chance of a player landing on them. Also, notice that state $s_{44}$ still has a fairly high probability of 3.7\%, which is likely due to this space being located at the top of a ladder on the board. State $s_{26}$ also has a fairly high probability of 3.2\%, as it is the bottom of a chute on the board. Notice, in this scenario, some of the highest percentages are at the bottom of chutes and the top of ladders. 
+
+\subsubsection*{Roll 20}
+After 20 rolls, a player now has a 22.3\% chance of winning the game.
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll20.png}}
+\end{center}
+The probability of winning has reached a value that is higher than that of rolling a single number on the 6-sided die used to play the game, as the probability of rolling each number on the die is 16.67\%. We can also notice that there is a less than 2.5\% chance of being on any given space on the board that is not the 100th space. We also noticed square 91 has a 1.6\% probability and is the top of a ladder, and square 84 is the top of the biggest ladder and has a 2.4\% probability. 
+
+\subsubsection*{Roll 33}
+After 33 rolls, there is now a 51.2\% chance of a player having won the game, and very few instances in which the probability of being on any certain space is greater than 1\%. 
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll33.png}}
+\end{center}
+We can see that after this roll, state $s_{99}$ has the second highest probability, as a player has a 16.67\% chance of rolling a 1 in order to move on to win the game, or an 83.33\% chance of staying on space 99.  Additionally, states $s_{93}$, $s_{95}$, and $s_{98}$ are the top of chutes, so their probability will always be zero despite being close to the winning square. 
+
+\subsubsection*{Roll 50}
+After roll 50, there is now a 75.1\% chance that a player has already won the game, and there is a less than 1\% chance of being on any other space on the board, except space 99 with a probability of 2.2\%
+\begin{center}
+    \fbox{\includegraphics[width=0.5\linewidth]{images/rolls/roll50.png}}
+\end{center}
+
+\noindent Additionally, we are assuming that any state with a probability less than 0.5\% is a state that is not the top of a ladder or bottom of a chute because we found the following:
+\begin{itemize}
+    \item[-] State 24: 0.6\%,  bottom of largest chute
+    \item[-] State 26: 0.6\%,  bottom of chute 
+    \item[-] State 44: 0.7\%, top of ladder
+    \item[-] State 73: 0.5\%,  bottom of chute
+    \item[-] State 75: 0.6\%,  bottom of chute
+    \item[-] State 78: 0.8\%,  bottom of chute
+    \item[-] State 84: 0.8\%,  top of largest ladder
+    \item[-] State 91: 0.5\%,  top of ladder
+\end{itemize}
+Although these are not all of the chutes and ladders found on the board, we assume that any state with a probability greater than 0.5\% is located at the top of a ladder or the bottom of a chute based on these findings.
+\newline\newline
+Additional calculations for state vectors after 9 rolls, 15 rolls, 30 rolls, and 40 rolls are included in Appendix E. 
+
+\subsection*{Long-Term Probability Distribution}
+To find the long-term probability distribution of our transition matrix $T$, we found $T^{100}$, and created a heatmap with the resulting matrix. The code used to find $T^{100}$, along with the code for our heatmap can be found in Appendix D.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/long-term_heatmap.png}}
+\end{center}
+\newpage
+\section*{Strengths and Weaknesses}
+We have stated our strengths and weaknesses below. 
+\subsubsection*{Strengths}
+\begin{itemize}
+    \item[-] Ability to display the full matrix using a heatmap
+    \item[-] Finding quick ways to do all of our calculations using Python in Google Colab, along with the packages Pandas, Matplotlib, and Seaborn
+    \item[-] All of us having prior experience with Python resulted in much less of a learning curve to produce our analyses
+    \item[-] We know our transition matrix is a viable matrix because we were able to check that the sum was 1, or close to 1 with rounding error.
+\end{itemize}
+
+\subsubsection*{Weaknesses}
+\begin{itemize}
+    \item[-] Probabilities in the matrices will be slightly off as there are many rounding errors
+    \item[-] Working with a $101 \times 101$ matrix is difficult to work with, and displaying everything in an understandable manner can be hard
+\end{itemize}
+
+\section*{Conclusion}
+In the end, our Markov chain depicted the probabilities of winning the game after a certain number of rolls. We found that on average, we would expect the game to last at least 7 rolls because this is the first instance a player can win, up to approximately 150 rolls because at this point in time there is a 99.6\% chance of winning the game. The probability of winning the game will never be 100\% because of all the chutes and ladders could make the game loop forever. We found that the tops of ladders and the bottoms of chutes have a higher probability of being occupied because there is more than one way to reach each of those states. This is evident as early on as 3 rolls because the probability of being occupied is higher. Since a person moves immediately when they land on the top of a chute or the bottom of a ladder, we will have states that will always be zero and never change. We believe that state 100 is an absorbing state because once a person wins the game, their turn is over and the game is over. We found the long-term probability of starting in any state and ending in the final state to be 1. If we had more time, we would have explored the possibility of a dice with more sides or a game board with a different amount of chutes and ladders. Something else we thought would be interesting is that if a person does not land exactly on the winning square, and has more spaces to move, they continue their turn starting at state 1.
+
+\newpage
+\section*{Appendix A: Python Code to Upload and Display Data}
+
+Shows the import and upload of the spreadsheet created in Google Sheets into Google Colab.
+\begin{minted}[frame=single,framesep=10pt]{python}
+from google.colab import files
+uploaded = files.upload()
+\end{minted}
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/file_import.png}}
+\end{center}
+%insert screenshot of the import as well
+
+\noindent The following code was used to display the matrix as a dataframe in Colab.
+\begin{minted}[frame=single,framesep=10pt]{python}
+import pandas as pd
+
+# Load the CSV into a pandas DataFrame
+df = pd.read_csv('Project 3 - Sheet1 (1).csv')
+
+# Adjust the display options to show more rows and columns
+pd.set_option('display.max_rows', None)  # Show all rows
+pd.set_option('display.max_columns', None)  # Show all columns
+#pd.set_option('display.precision', 4)
+
+#r
+df = df.drop('state', axis=1)
+df = df.drop('total', axis=1)
+
+
+# Display the DataFrame
+df
+\end{minted}
+
+\newpage
+\section*{Appendix B: Python Code to Display Transition Matrix} 
+This code was used to put our data into a matrix that was then used for calculations.
+\begin{minted}[frame=single,framesep=10pt]{python}
+import numpy as np
+
+# Convert the DataFrame to a NumPy array (matrix)
+T = df.values
+
+# Adjust the print options to print the full matrix without truncation
+#np.set_printoptions(threshold=np.inf)  # Disable truncation
+
+#adjust to display only _ decimals
+np.set_printoptions(precision=5)
+np.set_printoptions(suppress = True)
+
+# Display the matrix
+print(T)
+\end{minted}
+
+\noindent This code was used to display our dataframe as a heatmap in order to show the full matrix. 
+\begin{minted}[frame=single,framesep=10pt]{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df.index.names = ['States']
+plt.figure(figsize=(15, 7))
+g = sns.heatmap(df, cmap='Reds', center=0.5)
+g.set_yticklabels(g.get_yticklabels(), rotation=0)
+g.set_title('Chutes and Ladders Matrix Heatmap')
+plt.xlabel("States")
+plt.ylabel("States")
+plt.tight_layout()
+plt.show()
+\end{minted}
+
+\newpage
+\section*{Appendix C: Python Code for Long-Term Rolls}
+Code to show the result after 5 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^5
+n = 5
+T_5 = matrix_power(T,n)
+#take V_0 * T^5
+T_5_isv = isv @ T_5
+T_5_isv
+\end{minted}
+
+\noindent Code to show the result after 7 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^7
+n = 7
+T_7 = matrix_power(T,n)
+#take V_0 * T^7
+T_7_isv = isv @ T_7
+T_7_isv
+\end{minted}
+
+\noindent Code to show the result after 9 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^9
+n = 9
+T_9 = matrix_power(T,n)
+#take V_0 * T^9
+T_9_isv = isv @ T_9
+T_9_isv
+\end{minted}
+
+\noindent Code to show the result after 12 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^12
+n = 12
+T_12 = matrix_power(T,n)
+#take V_0 * T^12
+T_12_isv = isv @ T_12
+T_12_isv
+\end{minted}
+\newpage
+\noindent Code to show the result after 15 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^15
+n = 15
+T_15 = matrix_power(T,n)
+#take V_0 * T^15
+T_15_isv = isv @ T_15
+T_15_isv
+\end{minted}
+
+\noindent Code to show the result after 17 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^17
+n = 17
+T_17 = matrix_power(T,n)
+#take V_0 * T^17
+T_17_isv = isv @ T_17
+T_17_isv
+\end{minted}
+
+\noindent Code to show the result after 20 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^20
+n = 20
+T_20 = matrix_power(T,n)
+#take V_0 * T^20
+T_20_isv = isv @ T_20
+T_20_isv
+\end{minted}
+
+\noindent Code to show the result after 30 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^30
+n = 30
+T_30 = matrix_power(T,n)
+#take V_0 * T^30
+T_30_isv = isv @ T_30
+T_30_isv
+\end{minted}
+
+\noindent Code to show the result after 33 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^33
+n = 33
+T_33 = matrix_power(T,n)
+#take V_0 * T^33
+T_33_isv = isv @ T_33
+T_33_isv
+\end{minted}
+
+\noindent Code to show the result after 40 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^40
+n = 40
+T_40 = matrix_power(T,n)
+#take V_0 * T^40
+T_40_isv = isv @ T_40
+T_40_isv
+\end{minted}
+
+\noindent Code to show the result after 50 rolls:
+\begin{minted}[frame=single,framesep=10pt]{python}
+#get T^50
+n = 50
+T_50 = matrix_power(T,n)
+#take V_0 * T^50
+T_50_isv = isv @ T_50
+T_50_isv
+\end{minted}
+
+\newpage
+\section*{Appendix D: Python Code for Long-Term Probability Distribution}
+This code was used to find our transition matrix $T$ taken to any power $n$.
+\begin{minted}[frame=single,framesep=10pt]{python}
+#use this function to get any power of a matrix T
+def matrix_power(T, n):
+    result = np.eye(len(T))  # Start with the identity matrix 
+    for _ in range(n):
+        result = np.dot(result, T)  # Multiply result by T each time
+    return result
+\end{minted}
+
+\noindent This code resulted in the long-term probability matrix heatmap.
+\begin{minted}[frame=single,framesep=10pt]{python}
+#Transition matrix to 100th power
+#long term probability matrix
+
+#heatmap to see easier
+df.index.names = ['States']
+plt.figure(figsize=(10, 7))
+g = sns.heatmap(T_100, cmap='Reds', center=0.5)
+g.set_yticklabels(g.get_yticklabels(), rotation=0)
+g.set_title('Chutes and Ladders Steady State Vector')
+plt.xlabel("States")
+plt.ylabel("States")
+plt.tight_layout()
+plt.show()
+\end{minted}
+
+\newpage
+\section*{Appendix E: State Vectors for Additional Rolls}
+
+\subsection*{Rolls 4-6}
+State vector after 4 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll4.png}}
+\end{center}
+
+\noindent State vector after 5 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll5.png}}
+\end{center}
+
+\noindent State vector after 6 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll6.png}}
+\end{center}
+\newpage
+\subsection*{Rolls 9, 15, 30, and 40}
+State vector after 9 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll9.png}}
+\end{center}
+
+\noindent State vector after 15 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll15.png}}
+\end{center}
+State vector after 30 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll30.png}}
+\end{center}
+\newpage
+\noindent State vector after 40 rolls.
+\begin{center}
+    \fbox{\includegraphics[width=0.75\linewidth]{images/rolls/roll40.png}}
+\end{center}
+\end{document}
